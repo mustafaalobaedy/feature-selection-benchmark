@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+Data/*
+!Data/README.md
+Results/raw/
+*.pid
+*.log
+*.part
