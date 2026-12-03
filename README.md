@@ -32,3 +32,6 @@ python Code/analyze.py                  # tables and figures -> Results/
 python Code/eda.py                      # exploratory data analysis figure -> Results/eda/
 ```
 The full run has 7,480 tasks (34 datasets x 22 methods x 10 folds). Finished tasks are skipped on restart.
+
+## License
+MIT License. Copyright (c) 2026 Mustafa Muwafak Alobaedy. See `LICENSE`.
