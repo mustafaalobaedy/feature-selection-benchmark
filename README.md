@@ -4,7 +4,7 @@ Code for a large-scale benchmark of **22 feature-selection methods** from four f
 metaheuristic) on **34 tabular classification datasets** (low-, medium- and high-dimensional, plus synthetic data with
 known relevant features).
 
-Author: **Mustafa Muwafak Alobaedy** (new.techology@hotmail.com)
+Author: **Mustafa Muwafak Alobaedy** (new.technology@hotmail.com)
 
 ## Methods
 | Family | Methods |
