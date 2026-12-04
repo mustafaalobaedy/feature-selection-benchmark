@@ -96,7 +96,7 @@ b.barh(range(len(Ds)), Ds.IR, color=[GRP_COL[g] for g in Ds.group], edgecolor="#
 b.set_xscale("log"); b.set_yticks(range(len(Ds))); b.set_yticklabels(Ds.dataset, fontsize=6); b.set_ylim(-0.7, len(Ds) - 0.3)
 b.set_xlabel("Imbalance ratio (max/min class, log)"); b.set_title("(b) Class imbalance"); b.grid(axis="x", alpha=0.3)
 for j, (_, r) in enumerate(Ds.iterrows()):
-    b.text(r.IR * 1.08, j, f"k={r.classes}", va="center", fontsize=5.5, color="#111111")
+    b.text(r.IR * 1.08, j, f"L={r.classes}", va="center", fontsize=5.5, color="#111111")
 b.set_xlim(0.9, Ds.IR.max() * 4)
 # (c) redundancy vs relevance
 c = ax[1, 0]
