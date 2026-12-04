@@ -17,7 +17,8 @@ OUT = os.path.join(os.path.dirname(HERE), "Results", "eda"); os.makedirs(OUT, ex
 GRP_ORDER = ["low", "medium", "high", "synthetic"]
 GRP_COL = {"low": "#56B4E9", "medium": "#E69F00", "high": "#D55E00", "synthetic": "#009E73"}
 GRP_LBL = {"low": "Low-dim (p<50)", "medium": "Medium-dim (50-1000)", "high": "High-dim (p>1000)", "synthetic": "Synthetic"}
-plt.rcParams.update({"font.size": 9, "text.color": "#111111", "axes.labelcolor": "#111111",
+plt.rcParams.update({"font.size": 8.5,   # drawn at printed width (6.85 in) -> sizes are print sizes
+                      "text.color": "#111111", "axes.labelcolor": "#111111",
                      "xtick.color": "#111111", "ytick.color": "#111111", "savefig.dpi": 300, "savefig.bbox": "tight"})
 
 rows, corr_samples = [], {}
@@ -42,7 +43,7 @@ D = pd.DataFrame(rows)
 D.to_csv(os.path.join(OUT, "dataset_meta.csv"), index=False)
 print(D.to_string(index=False))
 
-def repel(ax, xs, ys, logx=False, logy=False, d=0.055, iters=300):
+def repel(ax, xs, ys, logx=False, logy=False, d=0.068, iters=400):
     """Spread overlapping markers apart (axes-fraction units); returns new data coordinates."""
     ax.figure.canvas.draw()
     def to_frac(v, lim, lg):
@@ -76,16 +77,16 @@ def bubbles(ax, D, xcol, ycol, logx=False, logy=False):
     nx, ny, _ = repel(ax, D[xcol].values, D[ycol].values, logx, logy)
     for (_, r), x2, y2 in zip(D.iterrows(), nx, ny):
         ax.plot([r[xcol], x2], [r[ycol], y2], color="#555555", lw=0.5, zorder=2)
-        ax.scatter([x2], [y2], s=95, color=GRP_COL[r.group], edgecolor="#222222", lw=0.6, zorder=3)
-        ax.text(x2, y2, str(r.ID), ha="center", va="center", fontsize=6.3, color="#111111", zorder=4)
+        ax.scatter([x2], [y2], s=115, color=GRP_COL[r.group], edgecolor="#222222", lw=0.6, zorder=3)
+        ax.text(x2, y2, str(r.ID), ha="center", va="center", fontsize=7, color="#111111", zorder=4)
 
 
-fig, ax = plt.subplots(2, 2, figsize=(7.2, 8.0), gridspec_kw=dict(height_ratios=[1.15, 1]))
+fig, ax = plt.subplots(2, 2, figsize=(6.85, 8.9), gridspec_kw=dict(height_ratios=[1.3, 1]))
 # (a) landscape
 a = ax[0, 0]
 a.set_xscale("log"); a.set_yscale("log"); a.set_xlim(30, 1.2e4); a.set_ylim(7, 2.5e4)
 a.plot([30, 1.2e4], [30, 1.2e4], ls="--", color="#555555", lw=0.8)
-a.text(2.5e3, 1.2e3, "p = n", fontsize=7, color="#333333")
+a.text(2.5e3, 1.2e3, "p = n", fontsize=8, color="#333333")
 bubbles(a, D, "n", "p", True, True)
 a.set_xlabel("Samples n (log)"); a.set_ylabel("Features p (log)")
 a.set_title("(a) Size landscape (numbers = dataset ID)"); a.grid(alpha=0.3)
@@ -93,10 +94,10 @@ a.set_title("(a) Size landscape (numbers = dataset ID)"); a.grid(alpha=0.3)
 b = ax[0, 1]
 Ds = D.assign(go=D.group.map(GRP_ORDER.index)).sort_values(["go", "IR"], ascending=[False, True])
 b.barh(range(len(Ds)), Ds.IR, color=[GRP_COL[g] for g in Ds.group], edgecolor="#222222", lw=0.4)
-b.set_xscale("log"); b.set_yticks(range(len(Ds))); b.set_yticklabels(Ds.dataset, fontsize=6); b.set_ylim(-0.7, len(Ds) - 0.3)
+b.set_xscale("log"); b.set_yticks(range(len(Ds))); b.set_yticklabels(Ds.dataset, fontsize=7); b.set_ylim(-0.7, len(Ds) - 0.3)
 b.set_xlabel("Imbalance ratio (max/min class, log)"); b.set_title("(b) Class imbalance"); b.grid(axis="x", alpha=0.3)
 for j, (_, r) in enumerate(Ds.iterrows()):
-    b.text(r.IR * 1.08, j, f"L={r.classes}", va="center", fontsize=5.5, color="#111111")
+    b.text(r.IR * 1.08, j, f"L={r.classes}", va="center", fontsize=7, color="#111111")
 b.set_xlim(0.9, Ds.IR.max() * 4)
 # (c) redundancy vs relevance
 c = ax[1, 0]

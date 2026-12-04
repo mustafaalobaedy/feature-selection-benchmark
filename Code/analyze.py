@@ -31,7 +31,10 @@ FAM_COL = {"Baseline": "#7f7f7f", "Filter": "#0072B2", "Embedded": "#009E73",
 GRP_ORDER = ["low", "medium", "high", "synthetic"]
 GRP_COL = {"low": "#56B4E9", "medium": "#E69F00", "high": "#D55E00", "synthetic": "#009E73"}
 CLFS = ["kNN", "LR", "SVM", "RF", "LGBM"]
-plt.rcParams.update({"font.size": 9, "text.color": "#111111", "axes.labelcolor": "#111111",
+# Figures are drawn at their PRINTED size (IDA/SAGE A4: text width 174 mm = 6.85 in, column 3.34 in) so that the
+# font sizes below are the sizes on paper (>= 7 pt).
+TEXTW, COLW = 6.85, 3.34
+plt.rcParams.update({"font.size": 8, "text.color": "#111111", "axes.labelcolor": "#111111",
                      "xtick.color": "#111111", "ytick.color": "#111111", "axes.edgecolor": "#333333",
                      "font.family": "DejaVu Sans", "savefig.dpi": 300, "savefig.bbox": "tight"})
 
@@ -114,7 +117,7 @@ def cd_diagram(avg_ranks, n, name, title):
     k = len(avg_ranks); cd = cd_value(k, n)
     s = avg_ranks.sort_values()
     lo, hi = 1, k
-    fig, ax = plt.subplots(figsize=(7.2, 0.28 * k / 2 + 2.6))
+    fig, ax = plt.subplots(figsize=(TEXTW - 0.57, 0.28 * k / 2 + 2.6))   # labels outside the axes add ~0.57 in
     ax.set_xlim(lo - 0.5, hi + 0.5); ax.set_ylim(0, 1); ax.axis("off")
     y0 = 0.86
     ax.hlines(y0, lo, hi, color="#222222", lw=1)
@@ -194,8 +197,7 @@ def place_labels(ax, labels, xs, ys, fs=7):
         tx, ty = ax.transData.inverted().transform((box[0] + 1, box[1] + h / 2))
         ax.annotate(labels[i], (xs[i], ys[i]), xytext=(tx, ty), textcoords="data", fontsize=fs, va="center",
                     ha="left", color="#111111",
-                    arrowprops=dict(arrowstyle="-", color="#666666", lw=0.5, shrinkA=0, shrinkB=3)
-                    if np.hypot(dx, dy) > 12 else None)
+                    arrowprops=dict(arrowstyle="-", color="#666666", lw=0.5, shrinkA=1, shrinkB=4))   # leader to every point
 
 
 def main():
@@ -259,20 +261,21 @@ def main():
         Gdf = pd.DataFrame(G)
         Gdf["Family"] = [FAMILY[m] for m in Gdf.index]
         md(Gdf.sort_values(GRP_ORDER[0] if GRP_ORDER[0] in Gdf else Gdf.columns[0]), "table_rank_by_group", ".2f")
-        fig, ax = plt.subplots(figsize=(6.5, 5.2))
+        fig, ax = plt.subplots(figsize=(COLW - 0.59, 5.0))
         H = Gdf[[g for g in GRP_ORDER if g in Gdf]].loc[avg_rank.index]
         im = ax.imshow(H.values, cmap=LIGHT_CMAP, aspect="auto")
-        ax.set_xticks(range(H.shape[1])); ax.set_xticklabels([c.capitalize() for c in H.columns])
-        ax.set_yticks(range(H.shape[0])); ax.set_yticklabels(H.index)
+        ax.set_xticks(range(H.shape[1])); ax.set_xticklabels([c.capitalize() for c in H.columns], fontsize=7.5)
+        ax.set_yticks(range(H.shape[0])); ax.set_yticklabels(H.index, fontsize=7.5)
         for lbl in ax.get_yticklabels():
             lbl.set_color(FAM_TXT[FAMILY[lbl.get_text()]])
         for i in range(H.shape[0]):
             for j in range(H.shape[1]):
                 v = H.values[i, j]
-                ax.text(j, i, f"{v:.1f}", ha="center", va="center", fontsize=7,
+                ax.text(j, i, f"{v:.1f}", ha="center", va="center", fontsize=7.5,
                         color=txtcol(im, v))
-        fig.colorbar(im, ax=ax, label="Mean rank (lower is better)")
-        ax.set_title("Mean rank by dataset group")
+        cb = fig.colorbar(im, ax=ax, fraction=0.07, pad=0.03); cb.set_label("Mean rank (lower is better)", fontsize=7.5)
+        cb.ax.tick_params(labelsize=7)
+        ax.set_title("Mean rank by dataset group", fontsize=8.5)
         save(fig, "fig_rank_by_group")
 
     # family-level summary: best member per family, per dataset
@@ -294,19 +297,20 @@ def main():
             tau.loc[a, b] = stats.kendalltau(CR[a], CR[b]).statistic
     md(tau, "table_kendall_classifiers", ".2f")
     summary["kendall_tau_classifiers_mean"] = float(tau.values[np.triu_indices(5, 1)].mean())
-    fig, ax = plt.subplots(figsize=(6.5, 5.2))
+    fig, ax = plt.subplots(figsize=(COLW - 0.50, 5.0))
     im = ax.imshow(CR.values, cmap=LIGHT_CMAP, aspect="auto")
-    ax.set_xticks(range(5)); ax.set_xticklabels(CLFS)
-    ax.set_yticks(range(len(CR))); ax.set_yticklabels(CR.index)
+    ax.set_xticks(range(5)); ax.set_xticklabels(CLFS, fontsize=7.5)
+    ax.set_yticks(range(len(CR))); ax.set_yticklabels(CR.index, fontsize=7.5)
     for lbl in ax.get_yticklabels():
         lbl.set_color(FAM_TXT[FAMILY[lbl.get_text()]])
     for i in range(CR.shape[0]):
         for j in range(5):
             v = CR.values[i, j]
-            ax.text(j, i, f"{v:.1f}", ha="center", va="center", fontsize=7,
+            ax.text(j, i, f"{v:.1f}", ha="center", va="center", fontsize=7.5,
                     color=txtcol(im, v))
-    fig.colorbar(im, ax=ax, label="Mean rank (lower is better)")
-    ax.set_title("Mean rank per downstream classifier")
+    cb = fig.colorbar(im, ax=ax, fraction=0.07, pad=0.03); cb.set_label("Mean rank (lower is better)", fontsize=7.5)
+    cb.ax.tick_params(labelsize=7)
+    ax.set_title("Mean rank per downstream classifier", fontsize=8.5)
     save(fig, "fig_rank_by_classifier")
 
     # RQ3 stability
@@ -335,15 +339,15 @@ def main():
 
     # RQ2 accuracy vs cost (Pareto)
     cost = df.drop_duplicates(["dataset", "method", "fold"]).groupby("method").sel_wall.median()
-    fig, ax = plt.subplots(figsize=(6.4, 4.6))
+    fig, ax = plt.subplots(figsize=(TEXTW, 3.7))
     xs = np.array([cost[m] + 1e-3 for m in complete]); ys = np.array([avg_rank[m] for m in complete])
     for m, x0, y0 in zip(complete, xs, ys):
         ax.scatter(x0, y0, s=40, color=FAM_COL[FAMILY[m]], edgecolor="#222222", lw=0.5, zorder=3)
     ax.set_xscale("log"); ax.set_xlim(xs.min() / 2.5, xs.max() * 4); ax.set_ylim(ys.max() + 0.8, ys.min() - 0.8)
-    place_labels(ax, list(complete), xs, ys)
+    place_labels(ax, list(complete), xs, ys, fs=8)
     ax.set_xlabel("Median selection time per fold (s, log scale)"); ax.set_ylabel("Mean rank (BA, lower is better)")
     handles = [plt.Line2D([0], [0], marker="o", ls="", color=FAM_COL[f], mec="#222222") for f in FAM_ORDER]
-    fig.legend(handles, FAM_ORDER, fontsize=7, frameon=False, loc="lower center", ncol=5, bbox_to_anchor=(0.5, -0.04))
+    fig.legend(handles, FAM_ORDER, fontsize=8, frameon=False, loc="lower center", ncol=5, bbox_to_anchor=(0.5, -0.02))
     ax.grid(alpha=0.3); ax.set_title("Accuracy-cost trade-off")
     fig.tight_layout(rect=(0, 0.04, 1, 1))
     save(fig, "fig_pareto")
@@ -358,21 +362,30 @@ def main():
         groups = [g for g in GRP_ORDER if g in set(cv.dataset.map(lambda d: REGISTRY[d][2]))]
         markers = ["o", "s", "^", "v", "D", "P", "X", "<", ">", "*", "h"]
         mlist = sorted(cv.method.unique(), key=lambda m: (FAM_ORDER.index(FAMILY[m]), m))
-        fig, axes = plt.subplots(1, len(groups), figsize=(3.0 * len(groups), 3.4), sharey=True, squeeze=False)
-        for ax, g in zip(axes[0], groups):
+        fig, axes = plt.subplots(2, 2, figsize=(TEXTW, 5.6), sharey=True, sharex=True, squeeze=False)
+        styles = ["-", (0, (5, 1.5)), (0, (1, 1)), (0, (4, 1, 1, 1)), (0, (8, 2)), (0, (2, 1, 2, 3))]
+        fam_i = {}
+        for m in mlist:
+            fam_i[m] = sum(FAMILY[x] == FAMILY[m] for x in mlist[:mlist.index(m)])
+        for ax, g in zip(axes.ravel(), groups):
             sub = cv[cv.dataset.map(lambda d: REGISTRY[d][2]) == g]
             for i, m in enumerate(mlist):
                 s = sub[sub.method == m].groupby("fbin", observed=False).rel.mean()
-                ls = "--" if m == "Random" else "-"
-                ax.plot(range(len(s)), s.values, ls, marker=markers[i % len(markers)], ms=3.5, lw=1.1,
-                        color=FAM_COL[FAMILY[m]], label=m, mec="#222222", mew=0.3)
+                ls = (0, (3, 2)) if m == "Random" else styles[fam_i[m] % len(styles)]
+                ax.plot(range(len(s)), s.values, linestyle=ls, marker=markers[i % len(markers)], ms=4.5, lw=1.2,
+                        color=FAM_COL[FAMILY[m]], label=m, mec="#222222", mew=0.4)
             ax.axhline(0, color="#222222", lw=0.8)
-            ax.set_xticks(range(len(s))); ax.set_xticklabels(s.index.astype(str), rotation=45, fontsize=7)
-            ax.set_title(f"{g.capitalize()}-dimensional" if g != "synthetic" else "Synthetic")
-            ax.set_xlabel("Fraction of features kept"); ax.grid(alpha=0.3)
-        axes[0][0].set_ylabel("BA minus BA with all features")
+            ax.set_xticks(range(len(s))); ax.set_xticklabels(s.index.astype(str), fontsize=8)
+            ax.set_title(f"{g.capitalize()}-dimensional" if g != "synthetic" else "Synthetic", fontsize=9)
+            ax.grid(alpha=0.3)
+        for ax in axes[1]:
+            ax.set_xlabel("Fraction of features kept")
+        for ax in axes[:, 0]:
+            ax.set_ylabel("BA minus BA with all features")
         h, l = axes[0][0].get_legend_handles_labels()
-        fig.legend(h, l, loc="lower center", ncol=6, fontsize=7, frameon=False, bbox_to_anchor=(0.5, -0.30))
+        fig.tight_layout(rect=(0, 0.11, 1, 1))
+        fig.legend(h, l, loc="lower center", ncol=6, fontsize=8, frameon=False, handlelength=3.2,
+                   bbox_to_anchor=(0.5, 0.0))
         save(fig, "fig_curves")
 
     # synthetic recovery
@@ -418,16 +431,17 @@ def main():
         corr[f] = {mf: stats.spearmanr(META.loc[gain.index, mf], gain[f], nan_policy="omit").statistic
                    for mf in ["log_p_over_n", "redundancy", "relevant_frac", "IR", "classes"]}
     md(pd.DataFrame(corr).T, "table_metafeature_correlation", ".2f")
-    fig, ax = plt.subplots(figsize=(6.0, 4.0))
+    fig, ax = plt.subplots(figsize=(COLW, 3.0))
     for f in [c for c in FAM_ORDER if c in gain.columns and c != "Baseline"]:
         x = META.loc[gain.index, "log_p_over_n"]; yv = gain[f]
-        ax.scatter(x, yv, s=22, color=FAM_COL[f], edgecolor="#222222", lw=0.4, label=f, alpha=0.9)
+        ax.scatter(x, yv, s=14, color=FAM_COL[f], edgecolor="#222222", lw=0.3, label=f, alpha=0.9)
         if len(x) > 3:
             b = np.polyfit(x, yv, 1); xx = np.linspace(x.min(), x.max(), 50)
             ax.plot(xx, np.polyval(b, xx), color=FAM_COL[f], lw=1.2)
     ax.axhline(0, color="#222222", lw=0.8)
-    ax.set_xlabel("log10(p / n)"); ax.set_ylabel("BA gain of best family member over all features")
-    ax.legend(fontsize=7, frameon=False); ax.grid(alpha=0.3); ax.set_title("Gain from feature selection vs dimensionality")
+    ax.set_xlabel("log10(p / n)"); ax.set_ylabel("BA gain over all features")
+    ax.legend(fontsize=7, frameon=False, handletextpad=0.2, borderaxespad=0.2)
+    ax.grid(alpha=0.3); ax.set_title("Gain of best family member vs dimensionality", fontsize=8)
     save(fig, "fig_gain_vs_dim")
 
     # per-dataset BA table (appendix)
