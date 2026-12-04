@@ -33,5 +33,27 @@ python Code/eda.py                      # exploratory data analysis figure -> Re
 ```
 The full run has 7,480 tasks (34 datasets x 22 methods x 10 folds). Finished tasks are skipped on restart.
 
+## Main results
+
+All 7,480 tasks (34 datasets x 22 methods x 10 outer folds) finished without errors.
+Full tables are in `Results/tables/`, figures in `Results/figures/`, and the dataset analysis in `Results/eda/`.
+
+| Method | Family | Mean BA | Mean rank (BA) | Stability | Median selection time (s) |
+|---|---|---|---|---|---|
+| SHAP (LightGBM) | Embedded | 0.825 | 6.06 | 0.60 | 3.68 |
+| LGBM-Gain | Embedded | 0.827 | 6.62 | 0.53 | 1.49 |
+| RF-Imp | Embedded | 0.825 | 7.01 | 0.57 | 0.52 |
+| ElasticNet | Embedded | 0.815 | 7.66 | 0.38 | 10.68 |
+| Boruta | Wrapper | 0.805 | 8.68 | 0.68 | 17.43 |
+| mRMR | Filter | 0.806 | 10.18 | 0.68 | 0.01 |
+| All features | Baseline | 0.799 | 11.24 | - | 0 |
+| ACO-GA (best metaheuristic) | Metaheuristic | 0.810 | 12.28 | 0.29 | 8.83 |
+| Random ranking | Baseline | 0.765 | 16.68 | 0.01 | 0 |
+
+* Tree-based embedded rankers were the most accurate; only SHAP was significantly better than using all features (Wilcoxon-Holm p = 0.021).
+* The gain from feature selection grew with p/n and was negligible on low-dimensional data.
+* Univariate filters were the fastest and most stable methods.
+* The six metaheuristic wrappers (equal budget of about 620 evaluations) ranked below using all features and were the least stable.
+
 ## License
 MIT License. Copyright (c) 2026 Mustafa Muwafak Alobaedy. See `LICENSE`.

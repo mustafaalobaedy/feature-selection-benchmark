@@ -1,0 +1,141 @@
+== mean BA per group: All vs best method per dataset vs SHAP
+low All 0.8 SHAP 0.799 oracle-best 0.806 gain SHAP-All -0.001 #ds SHAP>All+0.01 1 #ds SHAP<All-0.01 1
+medium All 0.853 SHAP 0.871 oracle-best 0.878 gain SHAP-All 0.018 #ds SHAP>All+0.01 3 #ds SHAP<All-0.01 1
+high All 0.799 SHAP 0.83 oracle-best 0.859 gain SHAP-All 0.032 #ds SHAP>All+0.01 8 #ds SHAP<All-0.01 1
+synthetic All 0.663 SHAP 0.764 oracle-best 0.789 gain SHAP-All 0.102 #ds SHAP>All+0.01 4 #ds SHAP<All-0.01 0
+== datasets where best non-random method beats All by >0.01: 21 / 34
+== largest gains of best method over All
+{'madelon': 0.19, 'syn_mid': 0.171, 'syn_high': 0.125, 'syn_multi': 0.124, 'cll_sub': 0.111, 'lymphoma': 0.099, 'syn_low': 0.086, 'allaml': 0.083}
+== mean feature fraction by family x group (selectors: subset; rankers: k*)
+group        high    low  medium  synthetic
+method                                     
+ACO         0.299  0.367   0.306      0.278
+ACO-GA      0.281  0.374   0.338      0.269
+ANOVA-F     0.024  0.500   0.495      0.141
+All         1.000  1.000   1.000      1.000
+Boruta      0.004  0.759   0.550      0.107
+Chi2        0.022  0.510   0.496      0.147
+ElasticNet  0.247  0.906   0.764      0.282
+GA          0.235  0.424   0.366      0.287
+GWO         0.272  0.373   0.340      0.273
+L1-LR       0.031  0.821   0.623      0.230
+LGBM-Gain   0.014  0.472   0.413      0.124
+MI          0.018  0.494   0.496      0.148
+PSO         0.427  0.468   0.474      0.458
+Perm-Imp    0.021  0.482   0.441      0.132
+RF-Imp      0.019  0.491   0.464      0.128
+RFE-SVM     0.013  0.463   0.426      0.173
+Random      0.029  0.522   0.568      0.288
+ReliefF     0.021  0.478   0.485      0.126
+SFS           NaN  0.248   0.171      0.124
+SHAP        0.014  0.467   0.407      0.129
+WOA         0.128  0.455   0.398      0.285
+mRMR        0.019  0.477   0.462      0.190
+== mean number of features kept by group
+group         high   low  medium  synthetic
+method                                     
+ACO         1765.0  10.2    64.8      200.8
+ACO-GA      1667.4  10.4    68.8      200.8
+ANOVA-F      112.4  14.0    81.2       45.2
+All         5877.8  29.0   211.0      662.5
+Boruta        20.3  21.4   108.2       10.4
+Chi2         108.4  14.2    81.7       48.6
+ElasticNet  1358.8  25.5   143.7       30.6
+GA          1419.2  11.8    77.4      176.7
+GWO         1622.5  10.6    69.9      197.5
+L1-LR        145.2  22.9   118.0       45.2
+LGBM-Gain     71.1  12.9    65.8       29.6
+MI            92.8  13.7    81.6       40.6
+PSO         2523.7  13.2   101.3      307.9
+Perm-Imp     104.5  13.3    70.6       44.6
+RF-Imp        95.6  13.6    75.1       36.9
+RFE-SVM       66.8  12.7    65.9       45.3
+Random       141.7  14.3    99.6       62.0
+ReliefF      110.6  13.1    78.5       36.4
+SFS            NaN   6.6    11.1        9.0
+SHAP          73.8  12.7    64.1       37.6
+WOA          831.9  12.7    80.6      168.0
+mRMR          99.5  13.1    79.6       55.1
+== median selection time (s) by group
+group          high     low  medium  synthetic
+method                                        
+ACO          10.602   5.897  18.520      8.637
+ACO-GA        9.746   5.223  17.818      8.093
+ANOVA-F       0.007   0.001   0.004      0.002
+All           0.000   0.000   0.000      0.000
+Boruta       15.572  10.988  30.042     20.622
+Chi2          0.013   0.003   0.006      0.005
+ElasticNet  103.277   0.811  19.173      2.747
+GA            8.058   4.187  17.099      7.041
+GWO          10.792   4.506  20.403      8.972
+L1-LR         1.448   0.269   3.042      0.278
+LGBM-Gain     6.098   0.205   1.173      1.779
+MI           21.764   0.115   1.441      1.178
+PSO          13.341   6.762  22.332     10.070
+Perm-Imp    191.221   1.239   5.765     11.241
+RF-Imp        0.385   0.323   0.774      0.639
+RFE-SVM       2.220   0.072   2.014      0.336
+Random        0.000   0.000   0.000      0.000
+ReliefF       0.229   0.122   0.581      0.195
+SFS             NaN   1.362   7.049      8.763
+SHAP          6.969   2.282   3.617      3.380
+WOA           8.037   3.310  16.344      8.206
+mRMR          0.097   0.002   0.013      0.018
+== total selection CPU-hours per method
+method
+ANOVA-F       0.00
+All           0.00
+Chi2          0.00
+Random        0.00
+mRMR          0.01
+RF-Imp        0.08
+ReliefF       0.12
+L1-LR         0.28
+SFS           0.33
+LGBM-Gain     0.53
+SHAP          0.72
+MI            0.77
+GA            1.57
+WOA           1.68
+GWO           1.97
+ACO-GA        2.08
+ACO           2.11
+Boruta        2.34
+RFE-SVM       2.71
+PSO           2.79
+ElasticNet    7.11
+Perm-Imp      8.72
+== wilcoxon (Holm) SHAP vs others and pairwise among top
+SHAP {'ACO': np.float64(0.0002), 'ACO-GA': np.float64(0.0002), 'ANOVA-F': np.float64(0.0001), 'All': np.float64(0.001), 'Boruta': np.float64(0.1965), 'Chi2': np.float64(0.0001), 'ElasticNet': np.float64(0.8512), 'GA': np.float64(0.0), 'GWO': np.float64(0.0), 'L1-LR': np.float64(0.0313), 'LGBM-Gain': np.float64(0.4365), 'MI': np.float64(0.0002), 'PSO': np.float64(0.0), 'Perm-Imp': np.float64(0.0), 'RF-Imp': np.float64(0.7103), 'RFE-SVM': np.float64(0.0069), 'Random': np.float64(0.0), 'ReliefF': np.float64(0.0169), 'WOA': np.float64(0.0), 'mRMR': np.float64(0.0006)}
+LGBM-Gain {'ACO': np.float64(0.0002), 'ACO-GA': np.float64(0.0003), 'ANOVA-F': np.float64(0.0001), 'All': np.float64(0.0081), 'Boruta': np.float64(0.143), 'Chi2': np.float64(0.0002), 'ElasticNet': np.float64(0.8264), 'GA': np.float64(0.0), 'GWO': np.float64(0.0), 'L1-LR': np.float64(0.0526), 'MI': np.float64(0.0002), 'PSO': np.float64(0.0002), 'Perm-Imp': np.float64(0.0), 'RF-Imp': np.float64(0.6005), 'RFE-SVM': np.float64(0.0131), 'Random': np.float64(0.0), 'ReliefF': np.float64(0.0058), 'SHAP': np.float64(0.4365), 'WOA': np.float64(0.0), 'mRMR': np.float64(0.0107)}
+RF-Imp {'ACO': np.float64(0.0001), 'ACO-GA': np.float64(0.0005), 'ANOVA-F': np.float64(0.0001), 'All': np.float64(0.0077), 'Boruta': np.float64(0.2664), 'Chi2': np.float64(0.0002), 'ElasticNet': np.float64(0.7613), 'GA': np.float64(0.0002), 'GWO': np.float64(0.0), 'L1-LR': np.float64(0.3174), 'LGBM-Gain': np.float64(0.6005), 'MI': np.float64(0.0086), 'PSO': np.float64(0.0001), 'Perm-Imp': np.float64(0.0), 'RFE-SVM': np.float64(0.0196), 'Random': np.float64(0.0), 'ReliefF': np.float64(0.0594), 'SHAP': np.float64(0.7103), 'WOA': np.float64(0.0), 'mRMR': np.float64(0.0052)}
+ElasticNet {'ACO': np.float64(0.0273), 'ACO-GA': np.float64(0.0299), 'ANOVA-F': np.float64(0.0643), 'All': np.float64(0.0108), 'Boruta': np.float64(0.4447), 'Chi2': np.float64(0.0725), 'GA': np.float64(0.0032), 'GWO': np.float64(0.0023), 'L1-LR': np.float64(0.3185), 'LGBM-Gain': np.float64(0.8264), 'MI': np.float64(0.0504), 'PSO': np.float64(0.002), 'Perm-Imp': np.float64(0.0618), 'RF-Imp': np.float64(0.7613), 'RFE-SVM': np.float64(0.3429), 'Random': np.float64(0.0), 'ReliefF': np.float64(0.0941), 'SHAP': np.float64(0.8512), 'WOA': np.float64(0.0005), 'mRMR': np.float64(0.215)}
+== Friedman per group
+low FriedmanchisquareResult(statistic=np.float64(54.97364482332267), pvalue=np.float64(4.143545304379905e-05))
+medium FriedmanchisquareResult(statistic=np.float64(58.28471184458453), pvalue=np.float64(1.3078998663465243e-05))
+high FriedmanchisquareResult(statistic=np.float64(68.7284062865307), pvalue=np.float64(2.9336322143824623e-07))
+synthetic FriedmanchisquareResult(statistic=np.float64(56.85714285714289), pvalue=np.float64(2.157551707624134e-05))
+== ACO vs other metaheuristics (Wilcoxon raw p)
+ACO vs GA 0.2702
+ACO vs PSO 0.0358
+ACO vs GWO 0.1965
+ACO vs WOA 0.0065
+ACO vs ACO-GA 0.1661
+ACO-GA vs GA 0.0206
+ACO-GA vs PSO 0.0023
+ACO-GA vs GWO 0.0017
+ACO-GA vs WOA 0.0017
+== k* distribution for rankers (median k*/p by group)
+{'high': 0.012, 'low': 0.5, 'medium': 0.5, 'synthetic': 0.1}
+== Spearman p-values meta-features
+Filter {'log_p_over_n': (np.float64(0.416), np.float64(0.015)), 'redundancy': (np.float64(-0.556), np.float64(0.001)), 'relevant_frac': (np.float64(-0.669), np.float64(0.0)), 'IR': (np.float64(0.065), np.float64(0.715)), 'classes': (np.float64(-0.415), np.float64(0.015))}
+Embedded {'log_p_over_n': (np.float64(0.562), np.float64(0.001)), 'redundancy': (np.float64(-0.534), np.float64(0.001)), 'relevant_frac': (np.float64(-0.738), np.float64(0.0)), 'IR': (np.float64(0.043), np.float64(0.809)), 'classes': (np.float64(-0.409), np.float64(0.016))}
+Wrapper {'log_p_over_n': (np.float64(0.168), np.float64(0.343)), 'redundancy': (np.float64(-0.474), np.float64(0.005)), 'relevant_frac': (np.float64(-0.514), np.float64(0.002)), 'IR': (np.float64(-0.179), np.float64(0.312)), 'classes': (np.float64(-0.309), np.float64(0.076))}
+Metaheuristic {'log_p_over_n': (np.float64(0.587), np.float64(0.0)), 'redundancy': (np.float64(-0.415), np.float64(0.015)), 'relevant_frac': (np.float64(-0.548), np.float64(0.001)), 'IR': (np.float64(0.097), np.float64(0.587)), 'classes': (np.float64(-0.202), np.float64(0.253))}
+== BA of All per classifier, mean
+{'LGBM': 0.818, 'LR': 0.811, 'RF': 0.822, 'SVM': 0.784, 'kNN': 0.761}
+== best classifier-method combos per group (mean BA)
+low {('LGBM', 'ElasticNet'): 0.823, ('LGBM', 'L1-LR'): 0.823, ('LGBM', 'All'): 0.821, ('RF', 'SHAP'): 0.818}
+medium {('RF', 'RFE-SVM'): 0.886, ('RF', 'RF-Imp'): 0.885, ('RF', 'SHAP'): 0.884, ('RF', 'LGBM-Gain'): 0.882}
+high {('LR', 'ElasticNet'): 0.883, ('LR', 'ACO'): 0.88, ('LR', 'ACO-GA'): 0.879, ('LR', 'All'): 0.876}
+synthetic {('SVM', 'SFS'): 0.875, ('kNN', 'SFS'): 0.865, ('RF', 'SFS'): 0.853, ('LGBM', 'SFS'): 0.842}

@@ -154,6 +154,47 @@ def cd_diagram(avg_ranks, n, name, title):
 
 
 # ------------------------------------------------------------------ main analysis
+from matplotlib.colors import LinearSegmentedColormap
+# light colour-blind-safe scale (good rank = blue, poor rank = pale yellow) so cell text can stay dark
+FAM_TXT = {"Baseline": "#3d3d3d", "Filter": "#00507d", "Embedded": "#00664a", "Wrapper": "#8a4f00", "Metaheuristic": "#8c2f6b"}
+LIGHT_CMAP = LinearSegmentedColormap.from_list("light", plt.get_cmap("YlGnBu")(np.linspace(0.62, 0.04, 256)))
+
+def txtcol(im, v):
+    """Black or white text, whichever contrasts more with the heat-map cell colour."""
+    r, g, b, _ = im.cmap(im.norm(v))
+    return "#111111"
+
+def place_labels(ax, labels, xs, ys, fs=7):
+    """Non-overlapping text labels with leader lines (greedy search over candidate offsets in pixels)."""
+    fig = ax.figure; fig.canvas.draw(); r = fig.canvas.get_renderer()
+    pts = ax.transData.transform(np.c_[xs, ys])
+    taken = [(px - 5, py - 5, px + 5, py + 5) for px, py in pts]   # marker boxes
+    order = np.argsort(pts[:, 0])
+    cands = [(dx, dy) for rad in (8, 16, 26, 38, 52) for dx, dy in
+             [(rad, rad * .4), (rad, -rad), (-rad, rad * .4), (-rad, -rad), (0, rad), (0, -rad * 1.4), (rad, 0), (-rad, 0)]]
+    def ov(a, b):
+        return not (a[2] < b[0] or b[2] < a[0] or a[3] < b[1] or b[3] < a[1])
+    axb = ax.get_window_extent()
+    for i in order:
+        t = ax.text(0, 0, labels[i], fontsize=fs); bb = t.get_window_extent(r); t.remove()
+        w, h = bb.width + 2, bb.height + 1
+        px, py = pts[i]
+        for dx, dy in cands:
+            x0 = px + dx if dx >= 0 else px + dx - w
+            if dx == 0: x0 = px - w / 2
+            y0 = py + dy - h / 2
+            box = (x0, y0, x0 + w, y0 + h)
+            inside = box[0] > axb.x0 and box[2] < axb.x1 and box[1] > axb.y0 and box[3] < axb.y1
+            if inside and not any(ov(box, o) for o in taken):
+                break
+        taken.append(box)
+        tx, ty = ax.transData.inverted().transform((box[0] + 1, box[1] + h / 2))
+        ax.annotate(labels[i], (xs[i], ys[i]), xytext=(tx, ty), textcoords="data", fontsize=fs, va="center",
+                    ha="left", color="#111111",
+                    arrowprops=dict(arrowstyle="-", color="#666666", lw=0.5, shrinkA=0, shrinkB=3)
+                    if np.hypot(dx, dy) > 12 else None)
+
+
 def main():
     df, subsets, curves = load_raw()
     summary = {"n_rows": len(df), "datasets": int(df.dataset.nunique()), "methods": int(df.method.nunique())}
@@ -217,16 +258,16 @@ def main():
         md(Gdf.sort_values(GRP_ORDER[0] if GRP_ORDER[0] in Gdf else Gdf.columns[0]), "table_rank_by_group", ".2f")
         fig, ax = plt.subplots(figsize=(6.5, 5.2))
         H = Gdf[[g for g in GRP_ORDER if g in Gdf]].loc[avg_rank.index]
-        im = ax.imshow(H.values, cmap="viridis_r", aspect="auto")
+        im = ax.imshow(H.values, cmap=LIGHT_CMAP, aspect="auto")
         ax.set_xticks(range(H.shape[1])); ax.set_xticklabels([c.capitalize() for c in H.columns])
         ax.set_yticks(range(H.shape[0])); ax.set_yticklabels(H.index)
         for lbl in ax.get_yticklabels():
-            lbl.set_color(FAM_COL[FAMILY[lbl.get_text()]])
+            lbl.set_color(FAM_TXT[FAMILY[lbl.get_text()]])
         for i in range(H.shape[0]):
             for j in range(H.shape[1]):
                 v = H.values[i, j]
                 ax.text(j, i, f"{v:.1f}", ha="center", va="center", fontsize=7,
-                        color="white" if v > np.nanmean(H.values) else "#111111")
+                        color=txtcol(im, v))
         fig.colorbar(im, ax=ax, label="Mean rank (lower is better)")
         ax.set_title("Mean rank by dataset group")
         save(fig, "fig_rank_by_group")
@@ -251,16 +292,16 @@ def main():
     md(tau, "table_kendall_classifiers", ".2f")
     summary["kendall_tau_classifiers_mean"] = float(tau.values[np.triu_indices(5, 1)].mean())
     fig, ax = plt.subplots(figsize=(6.5, 5.2))
-    im = ax.imshow(CR.values, cmap="viridis_r", aspect="auto")
+    im = ax.imshow(CR.values, cmap=LIGHT_CMAP, aspect="auto")
     ax.set_xticks(range(5)); ax.set_xticklabels(CLFS)
     ax.set_yticks(range(len(CR))); ax.set_yticklabels(CR.index)
     for lbl in ax.get_yticklabels():
-        lbl.set_color(FAM_COL[FAMILY[lbl.get_text()]])
+        lbl.set_color(FAM_TXT[FAMILY[lbl.get_text()]])
     for i in range(CR.shape[0]):
         for j in range(5):
             v = CR.values[i, j]
             ax.text(j, i, f"{v:.1f}", ha="center", va="center", fontsize=7,
-                    color="white" if v > np.nanmean(CR.values) else "#111111")
+                    color=txtcol(im, v))
     fig.colorbar(im, ax=ax, label="Mean rank (lower is better)")
     ax.set_title("Mean rank per downstream classifier")
     save(fig, "fig_rank_by_classifier")
@@ -291,15 +332,17 @@ def main():
 
     # RQ2 accuracy vs cost (Pareto)
     cost = df.drop_duplicates(["dataset", "method", "fold"]).groupby("method").sel_wall.median()
-    fig, ax = plt.subplots(figsize=(6.0, 4.2))
-    for m in complete:
-        ax.scatter(cost[m] + 1e-3, avg_rank[m], s=40, color=FAM_COL[FAMILY[m]], edgecolor="#222222", lw=0.5, zorder=3)
-        ax.annotate(m, (cost[m] + 1e-3, avg_rank[m]), xytext=(4, 3), textcoords="offset points", fontsize=7)
-    ax.set_xscale("log"); ax.invert_yaxis()
+    fig, ax = plt.subplots(figsize=(6.4, 4.6))
+    xs = np.array([cost[m] + 1e-3 for m in complete]); ys = np.array([avg_rank[m] for m in complete])
+    for m, x0, y0 in zip(complete, xs, ys):
+        ax.scatter(x0, y0, s=40, color=FAM_COL[FAMILY[m]], edgecolor="#222222", lw=0.5, zorder=3)
+    ax.set_xscale("log"); ax.set_xlim(xs.min() / 2.5, xs.max() * 4); ax.set_ylim(ys.max() + 0.8, ys.min() - 0.8)
+    place_labels(ax, list(complete), xs, ys)
     ax.set_xlabel("Median selection time per fold (s, log scale)"); ax.set_ylabel("Mean rank (BA, lower is better)")
     handles = [plt.Line2D([0], [0], marker="o", ls="", color=FAM_COL[f], mec="#222222") for f in FAM_ORDER]
-    ax.legend(handles, FAM_ORDER, fontsize=7, frameon=False, loc="lower right")
+    fig.legend(handles, FAM_ORDER, fontsize=7, frameon=False, loc="lower center", ncol=5, bbox_to_anchor=(0.5, -0.04))
     ax.grid(alpha=0.3); ax.set_title("Accuracy-cost trade-off")
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
     save(fig, "fig_pareto")
 
     # RQ4 accuracy vs k curves (rankers), per group, relative to All

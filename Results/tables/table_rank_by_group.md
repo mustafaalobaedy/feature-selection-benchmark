@@ -1,0 +1,23 @@
+| method | low | medium | high | synthetic | Family |
+|---|---|---|---|---|---|
+| SHAP | 5.60 | 6.35 | 6.45 | 5.50 | Embedded |
+| Boruta | 5.70 | 8.90 | 14.10 | 2.00 | Wrapper |
+| ElasticNet | 6.90 | 9.05 | 5.10 | 12.50 | Embedded |
+| L1-LR | 7.60 | 6.60 | 8.60 | 15.00 | Embedded |
+| All | 7.80 | 8.40 | 14.50 | 18.75 | Baseline |
+| RFE-SVM | 8.10 | 8.20 | 12.80 | 12.50 | Wrapper |
+| LGBM-Gain | 8.50 | 6.40 | 6.60 | 2.50 | Embedded |
+| RF-Imp | 9.15 | 5.80 | 7.10 | 4.50 | Embedded |
+| mRMR | 9.20 | 12.00 | 7.70 | 14.25 | Filter |
+| ReliefF | 11.70 | 10.50 | 11.40 | 3.00 | Filter |
+| ANOVA-F | 11.80 | 12.30 | 12.20 | 9.25 | Filter |
+| Perm-Imp | 12.40 | 13.20 | 11.30 | 8.75 | Embedded |
+| GWO | 13.10 | 16.10 | 14.10 | 12.50 | Metaheuristic |
+| GA | 13.35 | 14.90 | 13.80 | 12.50 | Metaheuristic |
+| Chi2 | 13.40 | 11.30 | 11.85 | 10.00 | Filter |
+| WOA | 13.70 | 14.00 | 16.30 | 16.75 | Metaheuristic |
+| MI | 14.00 | 9.80 | 9.30 | 9.25 | Filter |
+| PSO | 14.00 | 12.50 | 13.40 | 16.00 | Metaheuristic |
+| ACO-GA | 14.20 | 14.00 | 8.75 | 12.00 | Metaheuristic |
+| ACO | 14.70 | 16.70 | 7.15 | 13.25 | Metaheuristic |
+| Random | 16.10 | 14.00 | 18.50 | 20.25 | Baseline |
