@@ -114,7 +114,7 @@ def cd_diagram(avg_ranks, n, name, title):
     k = len(avg_ranks); cd = cd_value(k, n)
     s = avg_ranks.sort_values()
     lo, hi = 1, k
-    fig, ax = plt.subplots(figsize=(7.2, 0.28 * k / 2 + 2.0))
+    fig, ax = plt.subplots(figsize=(7.2, 0.28 * k / 2 + 2.6))
     ax.set_xlim(lo - 0.5, hi + 0.5); ax.set_ylim(0, 1); ax.axis("off")
     y0 = 0.86
     ax.hlines(y0, lo, hi, color="#222222", lw=1)
@@ -124,27 +124,30 @@ def cd_diagram(avg_ranks, n, name, title):
     ax.hlines(1.02, lo, lo + cd, color="#B00000", lw=2, clip_on=False)
     ax.text(lo + cd + 0.15, 1.02, f"CD = {cd:.2f}", ha="left", va="center", fontsize=8, color="#B00000",
             clip_on=False)
-    half = (k + 1) // 2
-    step = 0.78 / max(half, 1)
-    for i, (m, r) in enumerate(s.items()):
-        col = FAM_COL[FAMILY[m]]
-        if i < half:
-            y = y0 - 0.06 - i * step; xt = lo - 0.4; ha = "right"
-        else:
-            y = y0 - 0.06 - (k - 1 - i) * step; xt = hi + 0.4; ha = "left"
-        ax.vlines(r, y, y0, color=col, lw=1)
-        ax.hlines(y, min(r, xt), max(r, xt), color=col, lw=1)
-        ax.text(xt + (-0.05 if ha == "right" else 0.05), y, f"{m} ({r:.2f})", ha=ha, va="center",
-                fontsize=8, color="#111111")
-    # cliques: groups of methods not significantly different
+    # cliques: maximal groups of methods not significantly different (each drawn on its OWN row,
+    # so that overlapping groups are never merged into one misleading bar)
     vals = s.values; cl = []
     for i in range(k):
         j = np.max(np.where(vals - vals[i] < cd)[0])
         if j > i and not any(a <= i and j <= b for a, b in cl):
             cl.append((i, j))
+    bar_dy = 0.022
     for c, (i, j) in enumerate(cl):
-        yy = y0 - 0.025 - 0.012 * (c % 4)
+        yy = y0 - 0.03 - bar_dy * c
         ax.hlines(yy, vals[i] - 0.03, vals[j] + 0.03, color="#111111", lw=2.2)
+    y_lab = y0 - 0.03 - bar_dy * max(len(cl) - 1, 0) - 0.045   # first label row below the last bar
+    half = (k + 1) // 2
+    step = (y_lab - 0.08) / max(half - 1, 1)
+    for i, (m, r) in enumerate(s.items()):
+        col = FAM_COL[FAMILY[m]]
+        if i < half:
+            y = y_lab - i * step; xt = lo - 0.4; ha = "right"
+        else:
+            y = y_lab - (k - 1 - i) * step; xt = hi + 0.4; ha = "left"
+        ax.vlines(r, y, y0, color=col, lw=1)
+        ax.hlines(y, min(r, xt), max(r, xt), color=col, lw=1)
+        ax.text(xt + (-0.05 if ha == "right" else 0.05), y, f"{m} ({r:.2f})", ha=ha, va="center",
+                fontsize=8, color="#111111")
     handles = [plt.Line2D([0], [0], color=FAM_COL[f], lw=3) for f in FAM_ORDER]
     ax.legend(handles, FAM_ORDER, loc="lower center", ncol=5, frameon=False, fontsize=8,
               bbox_to_anchor=(0.5, -0.08))
